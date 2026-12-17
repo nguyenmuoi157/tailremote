@@ -82,7 +82,7 @@ final class MediaEngine {
         guard !sessions.isEmpty else { return }
         captureRestartTask?.cancel()
         captureRestartTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
+            try? await CompatibilityDelay.sleep(for: .milliseconds(300))
             guard let self, !Task.isCancelled, !self.sessions.isEmpty else { return }
             await self.restartActiveCaptures()
         }
@@ -493,7 +493,7 @@ private final class ActiveSession {
         var lastError: Error?
         for delayMs in retryDelaysMs {
             if delayMs > 0 {
-                try? await Task.sleep(for: .milliseconds(delayMs))
+                try? await CompatibilityDelay.sleep(for: .milliseconds(delayMs))
             }
             guard !closed else { return }
             do {
@@ -592,7 +592,7 @@ private final class ActiveSession {
                     self.lastCursorShape = shape
                     self.sendMessage("{\"type\":\"cursor-shape\",\"cursor\":\"\(shape)\"}")
                 }
-                try? await Task.sleep(for: .milliseconds(75))
+                try? await CompatibilityDelay.sleep(for: .milliseconds(75))
             }
         }
     }

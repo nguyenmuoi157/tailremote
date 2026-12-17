@@ -318,7 +318,7 @@ final class NativeFileDrag {
             return .rejected
         }
         if settleBeforeDownMs > 0 {
-            try? await Task.sleep(for: .milliseconds(settleBeforeDownMs))
+            try? await CompatibilityDelay.sleep(for: .milliseconds(settleBeforeDownMs))
             if Task.isCancelled { return .cancelled }
         }
 
@@ -339,13 +339,13 @@ final class NativeFileDrag {
             lastCursor = step
             _ = postMouseEvent(.leftMouseDragged, step, prev)
             if stepDelayMs > 0 {
-                try? await Task.sleep(for: .milliseconds(stepDelayMs))
+                try? await CompatibilityDelay.sleep(for: .milliseconds(stepDelayMs))
                 if Task.isCancelled { return .cancelled }
             }
         }
 
         if hoverBeforeUpMs > 0 {
-            try? await Task.sleep(for: .milliseconds(hoverBeforeUpMs))
+            try? await CompatibilityDelay.sleep(for: .milliseconds(hoverBeforeUpMs))
             if Task.isCancelled { return .cancelled }
         }
 

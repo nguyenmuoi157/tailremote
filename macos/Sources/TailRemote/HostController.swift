@@ -255,7 +255,7 @@ final class HostController {
             "networkError": networkError as Any, "displayError": displayError as Any,
             "screenRecording": permissions["screen"] ?? false,
             "accessibility": permissions["control"] ?? false,
-            "launchAtLogin": SMAppService.mainApp.status == .enabled,
+            "launchAtLogin": LoginCompatibility.isEnabled,
             "connections": media.sessionCount, "sessions": sessions,
             "displays": displays.list(),
             "codecs": media.supportedCodecs, "localSettings": req.local,

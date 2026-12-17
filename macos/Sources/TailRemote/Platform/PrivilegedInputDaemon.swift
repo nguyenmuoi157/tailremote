@@ -11,15 +11,21 @@ enum PrivilegedDaemonService {
     nonisolated static let socketDirectory = "/var/run/tailremote"
     nonisolated static let socketPath = "/var/run/tailremote/input.sock"
 
+    @available(macOS 13.0, *)
     static var service: SMAppService {
         SMAppService.daemon(plistName: plistName)
     }
 
     static var isEnabled: Bool {
-        service.status == .enabled
+        guard #available(macOS 13.0, *) else { return false }
+        return service.status == .enabled
     }
 
     static func setEnabled(_ enabled: Bool) throws {
+        guard #available(macOS 13.0, *) else {
+            if enabled { throw MediaError("Remote unlock requires macOS 13 or later.") }
+            return
+        }
         if enabled {
             try service.register()
             if service.status == .requiresApproval {

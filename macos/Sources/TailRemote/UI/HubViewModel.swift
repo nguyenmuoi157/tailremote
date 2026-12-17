@@ -277,7 +277,7 @@ final class HubViewModel {
             let perms = PlatformPermissions.status()
             screenRecording = perms["screen"] ?? false
             accessibility = perms["control"] ?? false
-            launchAtLogin = SMAppService.mainApp.status == .enabled
+            launchAtLogin = LoginCompatibility.isEnabled
             lockScreenAccess = PrivilegedDaemonService.isEnabled
             let prevConnections = connections
             connections = host.media.sessionCount
@@ -533,8 +533,7 @@ final class HubViewModel {
         Task { [weak self] in
             guard let self else { return }
             do {
-                if enabled { try SMAppService.mainApp.register() }
-                else { try await SMAppService.mainApp.unregister() }
+                try await LoginCompatibility.setEnabled(enabled)
             } catch {
                 NSLog("TailRemote login item: %@", error.localizedDescription)
             }

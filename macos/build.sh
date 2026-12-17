@@ -18,7 +18,7 @@ done
 sdk_version=$(xcrun --show-sdk-version)
 arch=${ARCH:-$(uname -m)}
 build_flags=(
-  -Xlinker -platform_version -Xlinker macos -Xlinker 13.0 -Xlinker "$sdk_version"
+  -Xlinker -platform_version -Xlinker macos -Xlinker 12.3 -Xlinker "$sdk_version"
 )
 if [[ "$configuration" == "release" ]]; then
     export TAILRTC_DTLS_SERVER_ONLY=1

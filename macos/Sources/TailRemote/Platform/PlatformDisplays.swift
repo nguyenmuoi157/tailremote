@@ -58,7 +58,7 @@ final class PlatformDisplays {
 
     init(settingsURL: URL? = nil) {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        file = settingsURL ?? support.appending(path: "TailRemote/settings.json")
+        file = settingsURL ?? support.appendingPathComponent( "TailRemote/settings.json")
     }
 
     @inline(never)
@@ -229,7 +229,7 @@ final class PlatformDisplays {
         let observer = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
                                                                object: nil, queue: .main) { _ in continuation.yield(()) }
         let timeout = Task {
-            try? await Task.sleep(for: .seconds(3))
+            try? await CompatibilityDelay.sleep(for: .seconds(3))
             continuation.finish()
         }
         defer {

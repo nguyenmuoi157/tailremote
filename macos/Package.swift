@@ -112,7 +112,7 @@ if let webrtcDep {
 
 let package = Package(
     name: "TailRemote",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS("12.3")],
     products: [.executable(name: "TailRemote", targets: ["TailRemote"])],
     dependencies: packageDeps,
     targets: packageTargets

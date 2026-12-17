@@ -476,10 +476,10 @@ final class DropTargetProbe {
 
         let deadline = CFAbsoluteTimeGetCurrent() + timeoutSeconds
         if initialSettleMs > 0 {
-            try? await Task.sleep(for: .milliseconds(initialSettleMs))
+            try? await CompatibilityDelay.sleep(for: .milliseconds(initialSettleMs))
         }
         while frontmostPID() != targetPID, CFAbsoluteTimeGetCurrent() < deadline {
-            try? await Task.sleep(for: .milliseconds(pollIntervalMs))
+            try? await CompatibilityDelay.sleep(for: .milliseconds(pollIntervalMs))
         }
         guard frontmostPID() == targetPID else {
             return false
@@ -510,7 +510,7 @@ final class DropTargetProbe {
         post(cmdDown)
         post(keyDown)
         if keyHoldMs > 0 {
-            try? await Task.sleep(for: .milliseconds(keyHoldMs))
+            try? await CompatibilityDelay.sleep(for: .milliseconds(keyHoldMs))
         }
         post(keyUp)
         post(cmdUp)

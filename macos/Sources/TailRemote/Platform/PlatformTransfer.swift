@@ -37,7 +37,7 @@ final class PlatformTransfer {
         var dirReservations: [String: DirReservationEntry] = [:]
         var probedFolders: [String: ProbedFolderEntry] = [:]
     }
-    private let cacheLock = OSAllocatedUnfairLock(initialState: CacheState())
+    private let cacheLock = CompatibilityLock(initialState: CacheState())
     private nonisolated static let maxDirReservations = 4096
     private nonisolated static let dirReservationTTL: TimeInterval = 60 * 60
     private nonisolated static let maxProbedFolders = 64
@@ -236,7 +236,7 @@ final class PlatformTransfer {
             return (canonicalURL, nil)
         }
         let lock = cacheLock
-        let released = OSAllocatedUnfairLock(initialState: false)
+        let released = CompatibilityLock(initialState: false)
         let release: @Sendable () -> Void = {
             let shouldRelease = released.withLock { done -> Bool in
                 if done { return false }

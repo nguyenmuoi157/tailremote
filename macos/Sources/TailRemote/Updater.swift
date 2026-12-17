@@ -101,8 +101,10 @@ final class AppUpdater {
         return nil
     }
 
+    private static let forkUpdatesDisabled = true
+
     func startAutomaticChecks() {
-        guard periodicTimer == nil else { return }
+        guard !Self.forkUpdatesDisabled, periodicTimer == nil else { return }
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(deadline: .now() + .seconds(6), repeating: .seconds(24 * 60 * 60), leeway: .seconds(60))
         timer.setEventHandler { [weak self] in
@@ -122,6 +124,14 @@ final class AppUpdater {
         showAlerts: Bool = true,
         completion: (@MainActor (String?) -> Void)? = nil
     ) {
+        guard !Self.forkUpdatesDisabled else {
+            if manual {
+                let message = "Automatic updates are disabled in the Monterey fork. Download new builds from the fork's GitHub Actions."
+                state = .error(message)
+                completion?(message)
+            } else { completion?(nil) }
+            return
+        }
         switch state {
         case .checking, .downloading, .verifying, .installing:
             completion?(nil)

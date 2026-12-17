@@ -35,7 +35,7 @@ struct TSAccess: Sendable {
         let peers: [Node]
     }
 
-    static let reconnectGraceDelay: Duration = .seconds(2)
+    static let reconnectGraceDelay: CompatibilityDelay = .seconds(2)
 
     static func isTransientError(_ error: Error) -> Bool {
         (error as? AccessError)?.isTransient == true
@@ -49,9 +49,9 @@ struct TSAccess: Sendable {
     /// (such as brief sleep-wake `Online == false` or CLI timeouts) when already connected.
     static func connectWithGrace(
         wasConnected: Bool,
-        graceDelay: Duration = reconnectGraceDelay,
+        graceDelay: CompatibilityDelay = reconnectGraceDelay,
         connect: () async throws -> TSAccess = { try await TSAccess.connect() },
-        sleep: (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        sleep: (CompatibilityDelay) async throws -> Void = { try await CompatibilityDelay.sleep(for: $0) }
     ) async throws -> TSAccess {
         do {
             return try await connect()
@@ -428,19 +428,19 @@ private final class LockedData: @unchecked Sendable {
 /// Manages bounded Tailscale reconnection retries after disconnects, wake, or network changes.
 @MainActor
 final class TailnetRecoveryController {
-    nonisolated static let defaultWakeDelay: Duration = .seconds(2)
-    nonisolated static let defaultNetworkDebounceDelay: Duration = .seconds(1)
-    nonisolated static let defaultFastRetryInterval: Duration = .seconds(5)
+    nonisolated static let defaultWakeDelay: CompatibilityDelay = .seconds(2)
+    nonisolated static let defaultNetworkDebounceDelay: CompatibilityDelay = .seconds(1)
+    nonisolated static let defaultFastRetryInterval: CompatibilityDelay = .seconds(5)
     nonisolated static let defaultFastRetryCount = 6
-    nonisolated static let defaultSlowRetryInterval: Duration = .seconds(30)
+    nonisolated static let defaultSlowRetryInterval: CompatibilityDelay = .seconds(30)
 
-    private let wakeDelay: Duration
-    private let networkDebounceDelay: Duration
-    private let fastRetryInterval: Duration
+    private let wakeDelay: CompatibilityDelay
+    private let networkDebounceDelay: CompatibilityDelay
+    private let fastRetryInterval: CompatibilityDelay
     private let fastRetryCount: Int
-    private let slowRetryInterval: Duration
+    private let slowRetryInterval: CompatibilityDelay
     private let sync: @MainActor () async -> Bool
-    private let sleep: @MainActor (Duration) async throws -> Void
+    private let sleep: @MainActor (CompatibilityDelay) async throws -> Void
 
     private var recoveryTask: Task<Void, Never>?
     private var activeSyncTask: Task<Bool, Never>?
@@ -449,13 +449,13 @@ final class TailnetRecoveryController {
     private var stopped = false
 
     init(
-        wakeDelay: Duration = defaultWakeDelay,
-        networkDebounceDelay: Duration = defaultNetworkDebounceDelay,
-        fastRetryInterval: Duration = defaultFastRetryInterval,
+        wakeDelay: CompatibilityDelay = defaultWakeDelay,
+        networkDebounceDelay: CompatibilityDelay = defaultNetworkDebounceDelay,
+        fastRetryInterval: CompatibilityDelay = defaultFastRetryInterval,
         fastRetryCount: Int = defaultFastRetryCount,
-        slowRetryInterval: Duration = defaultSlowRetryInterval,
+        slowRetryInterval: CompatibilityDelay = defaultSlowRetryInterval,
         sync: @escaping @MainActor () async -> Bool,
-        sleep: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        sleep: @escaping @MainActor (CompatibilityDelay) async throws -> Void = { try await CompatibilityDelay.sleep(for: $0) }
     ) {
         self.wakeDelay = wakeDelay
         self.networkDebounceDelay = networkDebounceDelay
@@ -535,7 +535,7 @@ final class TailnetRecoveryController {
         recoveryTask = nil
     }
 
-    private func startLoop(initialDelay: Duration?, syncImmediately: Bool) {
+    private func startLoop(initialDelay: CompatibilityDelay?, syncImmediately: Bool) {
         generation &+= 1
         let currentGen = generation
         recoveryTask?.cancel()

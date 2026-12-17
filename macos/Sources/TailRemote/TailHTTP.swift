@@ -23,7 +23,7 @@ final class HTTPTransferPacer: @unchecked Sendable {
     }
 
     private let nowNs: @Sendable () -> UInt64
-    private let state = OSAllocatedUnfairLock(initialState: State())
+    private let state = CompatibilityLock(initialState: State())
 
     init(nowNs: @escaping @Sendable () -> UInt64 = { DispatchTime.now().uptimeNanoseconds }) {
         self.nowNs = nowNs

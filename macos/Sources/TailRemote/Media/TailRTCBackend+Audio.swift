@@ -182,6 +182,7 @@ final class TailRTCSystemAudioOutput: NSObject, SCStreamOutput {
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard #available(macOS 13.0, *) else { return }
         guard type == .audio,
               sampleBuffer.isValid,
               sampleBuffer.numSamples > 0,
@@ -233,6 +234,10 @@ extension TailRTCSession {
 
     @MainActor
     func enableAudioPipeline() {
+        // Monterey ScreenCaptureKit provides video only.
+        if useSystemAudioCapture {
+            guard #available(macOS 13.0, *) else { return }
+        }
         audioLock.withLock {
             if opusEncoder == nil {
                 if lastAudioHostTimeNs != 0 {
@@ -246,7 +251,8 @@ extension TailRTCSession {
             }
         }
         hasAudio = true
-        guard useSystemAudioCapture, systemAudioCaptureTask == nil else { return }
+        guard #available(macOS 13.0, *),
+              useSystemAudioCapture, systemAudioCaptureTask == nil else { return }
         let output = TailRTCSystemAudioOutput { [weak self] pcm in
             self?.pushAudioPCM(pcm, hostTime: 0)
         }
@@ -285,6 +291,7 @@ extension TailRTCSession {
 
     @MainActor
     private func stopSystemAudioCapture() {
+        guard #available(macOS 13.0, *) else { return }
         let output = systemAudioOutput
         if let task = systemAudioCaptureTask {
             task.cancel()

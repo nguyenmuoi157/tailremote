@@ -117,9 +117,9 @@ final class TailRTCSession: MediaTransportSession {
     private let inboundDCLock = NSLock()
     let keyFrameLock = NSLock()
     let bitrateLock = NSLock()
-    let statsLock = OSAllocatedUnfairLock(initialState: VideoStats())
-    private let livenessLock = OSAllocatedUnfairLock(initialState: UInt64(0))
-    private let pacerActive = OSAllocatedUnfairLock(initialState: false)
+    let statsLock = CompatibilityLock(initialState: VideoStats())
+    private let livenessLock = CompatibilityLock(initialState: UInt64(0))
+    private let pacerActive = CompatibilityLock(initialState: false)
     var isClosed = false
     var packetizeRTC: OpaquePointer?
     var audioRTC: OpaquePointer?
