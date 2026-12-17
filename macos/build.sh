@@ -20,7 +20,15 @@ arch=${ARCH:-$(uname -m)}
 build_flags=(
   -Xlinker -platform_version -Xlinker macos -Xlinker 12.3 -Xlinker "$sdk_version"
 )
-if [[ "$configuration" == "release" ]]; then
+# Keep Monterey diagnostic builds on the standard SwiftPM optimization profile.
+# Preserve the same host code and DTLS server mode, but retain metadata and symbols.
+if [[ "$configuration" == "release" && "${TAILREMOTE_COMPAT_BUILD:-0}" == "1" ]]; then
+    export TAILRTC_DTLS_SERVER_ONLY=1
+    build_flags+=(-Xswiftc -DTAILREMOTE_RELEASE_APP -Xswiftc -g)
+    if [[ "$ui_test" == "1" ]]; then
+        build_flags+=(-Xswiftc -DTAILREMOTE_UI_TEST)
+    fi
+elif [[ "$configuration" == "release" ]]; then
     export TAILRTC_DTLS_SERVER_ONLY=1
     build_flags+=(-Xswiftc -DTAILREMOTE_RELEASE_APP -Xswiftc -Osize -Xswiftc -whole-module-optimization -Xswiftc -Xfrontend -Xswiftc -enable-single-module-llvm-emission -Xswiftc -Xfrontend -Xswiftc -disable-reflection-metadata -Xswiftc -Xfrontend -Xswiftc -disable-async-frame-push-pop-metadata -Xswiftc -enforce-exclusivity=unchecked -Xcc -Oz -Xcc -flto=thin -Xcc -ffunction-sections -Xcc -fdata-sections -Xcc -fno-unwind-tables -Xcc -fno-asynchronous-unwind-tables -Xlinker -dead_strip -Xlinker -dead_strip_dylibs -Xlinker -no_exported_symbols -Xlinker -no_function_starts -Xlinker -no_compact_unwind -Xlinker -merge_zero_fill_sections)
     if [[ "$ui_test" == "1" ]]; then
@@ -84,7 +92,9 @@ if [[ "$configuration" == "release" ]]; then
     # Served dynamically (180x180 PNG cached from TailRemote.icns) by Server.swift.
     rm -f "$app/Contents/Resources/Web/icon-180.png"
     python3 ../scripts/minify-web.py "$app/Contents/Resources/Web"
-    strip -N "$app/Contents/MacOS/TailRemote"
+    if [[ "${TAILREMOTE_COMPAT_BUILD:-0}" != "1" ]]; then
+        strip -N "$app/Contents/MacOS/TailRemote"
+    fi
 fi
 
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then

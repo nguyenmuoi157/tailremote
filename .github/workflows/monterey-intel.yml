@@ -16,6 +16,7 @@ jobs:
       ARCH: x86_64
       MACOSX_DEPLOYMENT_TARGET: "12.3"
       TAILREMOTE_SKIP_WEBRTC: "1"
+      TAILREMOTE_COMPAT_BUILD: "1"
       SIGN_IDENTITY: "-"
     steps:
       - uses: actions/checkout@v4
@@ -39,13 +40,17 @@ jobs:
           xcrun vtool -show-build "$BIN" | grep -Eq 'minos 12\.3([[:space:]]|$)'
           test "$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")" = 12.3
           codesign --verify --deep --strict "$APP"
+          "$BIN" --help
           mkdir -p dist
+          xcrun dsymutil "$BIN" -o dist/TailRemote.dSYM
+          ditto -c -k --sequesterRsrc --keepParent dist/TailRemote.dSYM dist/TailRemote-symbols.zip
+          rm -rf dist/TailRemote.dSYM
           ditto -c -k --sequesterRsrc --keepParent "$APP" dist/TailRemote-monterey-x86_64.zip
           hdiutil create -volname TailRemote -srcfolder "$APP" -ov -format UDZO dist/TailRemote-monterey-x86_64.dmg
           shasum -a 256 dist/*.zip dist/*.dmg > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: TailRemote-monterey-x86_64
+          name: TailRemote-monterey-x86_64-diagnostic
           path: dist/
           if-no-files-found: error
           retention-days: 30
